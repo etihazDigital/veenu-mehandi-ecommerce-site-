@@ -79,8 +79,7 @@ window.PRODUCTS = [
     includes: ["Henna Powder: 500 g (1 pc)", "Mix Oil: 100 ml (1 pc)", "Bride Oil: 100 ml (1 pc)", "Clove Oil: 50 ml (1 pc)", "Printed Cellophane: 100 pcs", "Transparent Cellophane: 50 pcs", "Frozen Cellophane: 100 pcs", "Big Piping Bags: 10 pcs", "Small Piping Bags: 10 pcs", "Mehndi Pins: 6 pcs (0.27, 0.29, 0.32 mm, set of 6)", "Stocking: 1 pair", "Tape: 1 pc", "Silicone Spatula: 1 pc", "A3 Sketch Book: 1 pc", "A6 Sketch Book: 1 pc", "Henna Pillow: 1 pc", "Acrylic Hand & Leg: 1 set"],
     features: ["Complete set for mehndi learning and practice"],
     variantLabel: "Kit",
-    // CONFIRM WITH VEENU: bundle price was not in the screenshots. Put the price here to enable ordering.
-    variants: [ { id: "kit", label: "Henna Bundle", price: null, weight: 2500, est: true } ]
+    variants: [ { id: "kit", label: "Henna Bundle", price: 2099, was: 2340, weight: 2500, est: true } ]
   },
 
   /* ---------------------------- HENNA POWDER ---------------------------- */
