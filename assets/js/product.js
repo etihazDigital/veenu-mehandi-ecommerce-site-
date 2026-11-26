@@ -43,13 +43,20 @@
   function aboutHtml() {
     var embed = instagramEmbed(p.video);
     var opts = p.variants.map(function (v) {
-      return "<tr><td>" + VM.esc(v.label) + "</td><td>" + (v.price != null ? VM.money(v.price) : "Price soon") + "</td></tr>";
+      return "<tr><td>" + VM.esc(v.label) + "</td><td>" + (v.price != null ? (v.was ? "<s class=\"was\">" + VM.money(v.was) + "</s> " : "") + VM.money(v.price) : "Price soon") + "</td></tr>";
     }).join("");
     var faq = (p.faq && p.faq.length) ? '<h3>Questions &amp; answers</h3><div class="faq">' + p.faq.map(function (f) {
       return "<details><summary>" + VM.esc(f.q) + "</summary><p>" + VM.esc(f.a) + "</p></details>";
     }).join("") + "</div>" : "";
+    var list = function (title, arr, cls) {
+      return (arr && arr.length) ? "<h3>" + title + '</h3><ul class="' + cls + '">' + arr.map(function (x) { return "<li>" + VM.esc(x) + "</li>"; }).join("") + "</ul>" : "";
+    };
+    var hi = p.descHi ? '<h3>हिंदी विवरण</h3><p class="desc-hi" lang="hi">' + VM.esc(p.descHi) + "</p>" : "";
+    var note = p.note ? '<div class="notice"><b>Important:</b> ' + VM.esc(p.note) + "</div>" : "";
     return '<section class="about-prod"><h2>About this product</h2><div class="about-grid' + (embed ? " has-video" : "") + '"><div>' +
-      "<p>" + VM.esc(p.desc) + "</p>" +
+      "<p>" + VM.esc(p.desc) + "</p>" + hi +
+      list(p.includes ? "What is in the kit" : "", p.includes, "incl-list") +
+      list(p.features ? "Features" : "", p.features, "feat-list") + note +
       "<h3>" + VM.esc(p.variantLabel) + ' &amp; price</h3><table class="opt-table"><tbody>' + opts + "</tbody></table>" + faq + "</div>" +
       (embed ? '<div class="video-box"><iframe src="' + embed + '" title="' + VM.esc(p.name) + ' video" loading="lazy" allowfullscreen></iframe></div>' : "") +
       "</div></section>";
@@ -92,7 +99,7 @@
   }
   function renderPrice() {
     var v = currentVariant();
-    $("price").textContent = v && v.price != null ? VM.money(v.price) : "Price on request";
+    $("price").innerHTML = v && v.price != null ? (v.was ? '<s class="was">' + VM.money(v.was) + "</s> " : "") + VM.money(v.price) : "Price on request";
     var ok = v && v.price != null;
     $("add").disabled = !ok; $("buy").disabled = !ok;
     $("unavail").innerHTML = ok ? "" : '<div class="notice">This option is not available to order online yet.</div>';

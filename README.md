@@ -29,7 +29,7 @@ Automatic payment confirmation and automatic tracking emails need the backend de
 
 ## Product photos
 Save in `assets/img/products/` as `<product-id>-1.jpg`, `-2.jpg`, ... They appear automatically.
-Ids: henna-powder, mix-oil, bride-oil, clove-essential-oil, cellophane-sheets, mehandi-pins, piping-bags, mehandi-book, acrylic-practice, spatula, stockings, henna-pillow, tape-dispenser.
+Ids: henna-powder, mix-oil, bride-oil, clove-essential-oil, printed-cellophane, frozen-cellophane, transparent-cellophane, mehandi-pins, piping-bags, mehandi-book, acrylic-practice, silicone-spatula, beginner-kit, student-kit, advance-student-kit, portrait-kit, henna-bundle, red-henna-cone, tattoo-carbon-paper, stockings, henna-pillow, tape-dispenser.
 
 ## "About this product": Instagram video and FAQ
 In `assets/js/products.js`, add to any product:
