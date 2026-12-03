@@ -24,7 +24,7 @@
     root.innerHTML = '<div class="cart-wrap"><div>' + items + "</div>" +
       '<aside class="summary"><h3>Order summary</h3>' +
       '<div class="sum-row"><span>Subtotal</span><span>' + VM.money(t.subtotal) + "</span></div>" +
-      '<div class="sum-row"><span>Shipping<small>' + t.kg + " kg × " + VM.money(S.shippingPerKg) + " (flat, all India)</small></span><span>" + VM.money(t.shipping) + "</span></div>" +
+      '<div class="sum-row"><span>Shipping<small>' + (t.free ? "Free shipping on this order" : t.kg + " kg × " + VM.money(S.shippingPerKg) + " (all India)") + "</small></span><span>" + VM.money(t.shipping) + "</span></div>" +
       '<div class="sum-row sum-total"><span>Total</span><span>' + VM.money(t.total) + "</span></div>" +
       '<a class="btn btn-block" href="checkout.html">Proceed to checkout</a>' +
       '<p class="fine">Shipping is calculated on the total weight of your order (about ' + (t.grams / 1000).toFixed(2) + " kg), charged per started kg.</p></aside></div>";

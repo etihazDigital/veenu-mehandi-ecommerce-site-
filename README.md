@@ -44,3 +44,6 @@ Orders use the free FormSubmit service. After the site is live, place one test o
 
 ## Pages
 index, shop, product?id=..., cart, checkout, about (About & Contact), shipping-returns, privacy-terms.
+
+## Admin panel
+`admin.html` lets the owner edit products, prices, weights, photos, videos, shipping, categories, site text and orders. See [ADMIN-SETUP.md](ADMIN-SETUP.md). Site data lives in `data/catalog.json` (falls back to `config.js` / `products.js` if missing).

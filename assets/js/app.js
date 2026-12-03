@@ -50,7 +50,11 @@
       '<text x="300" y="548" text-anchor="middle" font-family="Georgia,serif" font-size="22" letter-spacing="3" fill="' + t + '" opacity=".9">PHOTO COMING SOON</text></svg>';
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
-  function photoUrl(pid, n) { return "assets/img/products/" + pid + "-" + n + ".jpg"; }
+  function photoUrl(pid, n) {
+    var p = product(pid);
+    if (p && p.images && p.images.length) return p.images[(n || 1) - 1] || "";
+    return "assets/img/products/" + pid + "-" + n + ".jpg";
+  }
   function imgTag(p, n, alt) {
     return '<img src="' + photoUrl(p.id, n || 1) + '" alt="' + esc(alt || p.name) + '" loading="lazy" ' +
       "onerror=\"this.onerror=null;this.src=VM.placeholder('" + p.id + "')\">";
@@ -92,20 +96,22 @@
       var out = [];
       load().forEach(function (it) {
         var p = product(it.pid), v = p && variant(p, it.vid);
-        if (!p || !v || v.price == null) return;
+        if (!p || !v || v.price == null || p.soldOut) return;
         out.push({ p: p, v: v, extra: it.extra || "", qty: it.qty, unit: v.price, total: v.price * it.qty, grams: v.weight * it.qty });
       });
       return out;
     }
   };
 
-  /* shipping: flat Rs/kg, charged per started kg */
+  /* shipping: Rs per started kg (optional minimum charge, optional free shipping above an order value) */
   function totals(lines) {
     var subtotal = 0, grams = 0;
     lines.forEach(function (l) { subtotal += l.total; grams += l.grams; });
     var kg = lines.length ? Math.max(1, Math.ceil(grams / 1000)) : 0;
-    var shipping = kg * S.shippingPerKg;
-    return { subtotal: subtotal, grams: grams, kg: kg, shipping: shipping, total: subtotal + shipping };
+    var shipping = lines.length ? Math.max(kg * S.shippingPerKg, Number(S.minShipping) || 0) : 0;
+    var free = lines.length && Number(S.freeShippingAbove) > 0 && subtotal >= Number(S.freeShippingAbove);
+    if (free) shipping = 0;
+    return { subtotal: subtotal, grams: grams, kg: kg, shipping: shipping, free: !!free, total: subtotal + shipping };
   }
   function lineName(l) {
     return l.p.name + " (" + l.v.label + (l.extra ? ", " + l.p.extra.label + " " + l.extra : "") + ")";
@@ -192,11 +198,28 @@
     var cat = category(p.category);
     var n = p.variants.length;
     return '<a class="card" href="product.html?id=' + p.id + '">' +
-      '<div class="card-img">' + imgTag(p, 1) + "</div>" +
+      '<div class="card-img">' + imgTag(p, 1) + (p.soldOut ? '<span class="badge-sold">Sold out</span>' : "") + "</div>" +
       '<div class="card-body"><span class="card-cat">' + esc(cat ? cat.name : "") + "</span>" +
       '<h3 class="card-name">' + esc(p.name) + "</h3>" +
       '<div class="card-foot"><span class="price">' + priceText(p) + "</span>" +
       '<span class="card-opts">' + (n > 1 ? n + " options" : "1 option") + "</span></div></div></a>";
+  }
+
+  /* ---------- video links: Instagram, YouTube, Google Drive or a direct .mp4 link ---------- */
+  function videoEmbed(url, title) {
+    url = String(url || "").trim(); if (!url) return "";
+    var m = /instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/.exec(url);
+    if (m) return '<iframe src="https://www.instagram.com/' + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + '/embed" title="' + esc(title || "Video") + '" loading="lazy" allowfullscreen></iframe>';
+    m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{6,})/.exec(url);
+    if (m) return '<iframe src="https://www.youtube.com/embed/' + m[1] + '" title="' + esc(title || "Video") + '" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    m = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/.exec(url) || /drive\.google\.com\/open\?id=([A-Za-z0-9_-]+)/.exec(url);
+    if (m) return '<iframe src="https://drive.google.com/file/d/' + m[1] + '/preview" title="' + esc(title || "Video") + '" loading="lazy" allowfullscreen></iframe>';
+    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) return '<video controls playsinline preload="metadata" src="' + esc(url) + '"></video>';
+    return "";
+  }
+  /* editable page text: only simple formatting is allowed */
+  function safeHtml(s) {
+    return esc(s).replace(/&lt;(\/?)(em|strong|b|i)&gt;/g, "<$1$2>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
   }
 
   /* inject SVG sprite once so pages can reuse the mandala motif */
@@ -204,16 +227,19 @@
     $: $, $$: $$, money: money, esc: esc, product: product, category: category, variant: variant,
     priceText: priceText, priced: priced, waLink: waLink, mandalaSVG: mandalaSVG,
     placeholder: placeholder, photoUrl: photoUrl, imgTag: imgTag, cart: cart, totals: totals,
-    lineName: lineName, toast: toast, productCard: productCard, config: S
+    lineName: lineName, toast: toast, productCard: productCard, config: S, videoEmbed: videoEmbed, safeHtml: safeHtml
   };
 
   document.addEventListener("DOMContentLoaded", function () {
     renderHeader(); renderFooter();
+    var T = window.TEXTS || {};
+    $$("[data-text]").forEach(function (el) { var k = el.getAttribute("data-text"); if (T[k] != null && T[k] !== "") el.innerHTML = safeHtml(T[k]); });
     $$("[data-mandala]").forEach(function (el) { el.innerHTML = mandalaSVG(); });
     $$("[data-wa]").forEach(function (a) { a.href = waLink(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
     $$("[data-phone]").forEach(function (a) { a.textContent = S.phoneDisplay; a.href = "tel:+" + S.phone; });
     $$("[data-email]").forEach(function (a) { a.textContent = S.email; a.href = "mailto:" + S.email; });
     $$("[data-ship]").forEach(function (el) { el.textContent = money(S.shippingPerKg); });
+    $$("[data-brand-name]").forEach(function (el) { el.textContent = S.name; });
     $$("[data-hours]").forEach(function (el) { el.textContent = S.dispatchHours; });
     $$("[data-return-hours]").forEach(function (el) { el.textContent = S.returnWindowHours; });
     window.addEventListener("storage", updateBadge);

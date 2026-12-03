@@ -458,3 +458,12 @@ a:hover { color: var(--rose-d); }
 .incl-list li { counter-increment: it; padding-left: 30px; }
 .incl-list li::before { content: counter(it) "."; position: absolute; left: 0; color: var(--rose-d); font-weight: 600; }
 s.was { color: var(--muted); font-size: .6em; font-weight: 400; margin-right: 6px; }
+
+/* ---- video, sold-out badge ---- */
+.video-box video, .video-box iframe { width: 100%; border: 0; border-radius: 14px; background: #000; }
+.video-box iframe { min-height: 420px; }
+.video-wide { max-width: 760px; margin: 0 auto; }
+.video-wide iframe { aspect-ratio: 16 / 9; min-height: 0; }
+.video-wide video { max-height: 520px; }
+.card-img { position: relative; }
+.badge-sold { position: absolute; top: 10px; left: 10px; background: var(--ink, #1e1e1e); color: #fff; font-size: .75rem; padding: 4px 10px; border-radius: 999px; letter-spacing: .04em; }

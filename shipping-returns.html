@@ -22,35 +22,36 @@
 
 <section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / Shipping &amp; Returns</nav>
-  <h1>Shipping &amp; Returns</h1>
+  <h1 data-text="shipping.1">Shipping &amp; Returns</h1>
 </div></section>
 <section class="section"><div class="wrap prose">
-  <h2>Shipping</h2>
+  <h2 data-text="shipping.2">Shipping</h2>
   <ul>
-    <li>We deliver <b>all over India</b>.</li>
+    <li data-text="shipping.3">We deliver <b>all over India</b>.</li>
     <li>Shipping is a flat <b data-ship></b> per kg, charged for each started kg of your order's total weight. Prices on the website do not include shipping; it is shown at the cart and checkout.</li>
     <li>Orders are <b>dispatched within <span data-hours></span> hours</b> of the order being placed.</li>
-    <li>The courier partner depends on your area. Tracking details are sent to your email after dispatch.</li>
+    <li data-text="shipping.4">The courier partner depends on your area. Tracking details are sent to your email after dispatch.</li>
   </ul>
   <table class="rate-table" id="rate-table"><thead><tr><th>Order weight</th><th>Shipping charge</th></tr></thead><tbody></tbody></table>
 
-  <h2>Payment</h2>
-  <p>We accept payment by <b>UPI</b>. After you enter your delivery details you will see the UPI payment details. After paying, enter your UPI transaction ID at checkout to place the order. Your order confirmation is sent to your email.</p>
+  <h2 data-text="shipping.5">Payment</h2>
+  <p data-text="shipping.6">We accept payment by <b>UPI</b>. After you enter your delivery details you will see the UPI payment details. After paying, enter your UPI transaction ID at checkout to place the order. Your order confirmation is sent to your email.</p>
 
-  <h2>Returns</h2>
+  <h2 data-text="shipping.7">Returns</h2>
   <div class="callout">Returns are accepted <b>only if the product arrives damaged</b>.</div>
   <ul>
-    <li>Please record a <b>continuous unboxing video</b> while opening the parcel. The video is needed as proof of damage.</li>
+    <li data-text="shipping.8">Please record a <b>continuous unboxing video</b> while opening the parcel. The video is needed as proof of damage.</li>
     <li>Contact us (see the emergency contact below) with your order number and the video within <span data-return-hours></span> hours of delivery.</li>
-    <li>We will review it and get back to you with a resolution.</li>
-    <li>We cannot accept returns for products that are not damaged, or for damage reported without an unboxing video.</li>
+    <li data-text="shipping.9">We will review it and get back to you with a resolution.</li>
+    <li data-text="shipping.10">We cannot accept returns for products that are not damaged, or for damage reported without an unboxing video.</li>
   </ul>
   <p>For any emergency: <a href="#" data-wa="Hello! I need urgent help with my order.">WhatsApp</a> &middot; <a data-phone href="#"></a> &middot; <a data-email href="#"></a></p>
 </div></section>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var S = window.STORE, tb = document.querySelector("#rate-table tbody"), h = "";
-  for (var k = 1; k <= 5; k++) h += "<tr><td>" + (k === 1 ? "Up to 1 kg" : "Above " + (k - 1) + " kg, up to " + k + " kg") + "</td><td>" + window.VM.money(k * S.shippingPerKg) + "</td></tr>";
+  for (var k = 1; k <= 5; k++) h += "<tr><td>" + (k === 1 ? "Up to 1 kg" : "Above " + (k - 1) + " kg, up to " + k + " kg") + "</td><td>" + window.VM.money(Math.max(k * S.shippingPerKg, Number(S.minShipping) || 0)) + "</td></tr>";
+  if (Number(S.freeShippingAbove) > 0) h += "<tr><td>Orders of " + window.VM.money(S.freeShippingAbove) + " or more</td><td><b>Free</b></td></tr>";
   tb.innerHTML = h;
 });
 </script>
@@ -59,6 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <div id="site-footer"></div>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/products.js"></script>
+<script src="assets/js/catalog.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

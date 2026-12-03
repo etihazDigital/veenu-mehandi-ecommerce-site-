@@ -73,7 +73,7 @@
   }
   function sumRows(o) {
     return '<div class="sum-row" style="margin-top:8px"><span>Subtotal</span><span>' + VM.money(o.subtotal) + "</span></div>" +
-      '<div class="sum-row"><span>Shipping<small>' + o.kg + " kg × " + VM.money(S.shippingPerKg) + "</small></span><span>" + VM.money(o.shipping) + "</span></div>" +
+      '<div class="sum-row"><span>Shipping<small>' + (o.free ? "Free shipping" : o.kg + " kg × " + VM.money(S.shippingPerKg)) + "</small></span><span>" + VM.money(o.shipping) + "</span></div>" +
       '<div class="sum-row sum-total"><span>Total</span><span>' + VM.money(o.total) + "</span></div>";
   }
 
@@ -95,7 +95,7 @@
       '<div class="f"><label for="notes">Note <i>(optional)</i></label><input class="field" id="notes" placeholder="Anything we should know?"></div>' +
       "</div>" +
       '<button class="btn btn-block" id="go" type="submit" style="margin-top:22px">Continue to payment</button></form>' +
-      '<aside class="summary"><h3>Your order</h3>' + miniLines(items) + sumRows({ subtotal: t.subtotal, kg: t.kg, shipping: t.shipping, total: t.total }) +
+      '<aside class="summary"><h3>Your order</h3>' + miniLines(items) + sumRows({ subtotal: t.subtotal, kg: t.kg, shipping: t.shipping, free: t.free, total: t.total }) +
       '<p class="fine"><a href="cart.html">Edit cart</a></p></aside></div>';
 
     var form = document.getElementById("co-form");
@@ -124,7 +124,7 @@
         id: orderId(), name: val("name"), phone: phone, email: val("email"), address: val("address"),
         city: val("city"), state: val("state"), pin: val("pin"), notes: val("notes"),
         items: cur.map(function (l) { return { name: VM.lineName(l), qty: l.qty, total: l.total }; }),
-        subtotal: tt.subtotal, shipping: tt.shipping, kg: tt.kg, total: tt.total, sig: signature(cur, tt.total)
+        subtotal: tt.subtotal, shipping: tt.shipping, kg: tt.kg, free: tt.free, total: tt.total, sig: signature(cur, tt.total)
       };
       put("vm_pending", order);
       payView(order);

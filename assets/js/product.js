@@ -36,12 +36,8 @@
   /* "About this product": description + options + optional Instagram video + optional FAQ.
      In products.js a product can have:  video: "https://www.instagram.com/reel/XXXX/"
                                          faq: [{ q: "Question?", a: "Answer." }]            */
-  function instagramEmbed(url) {
-    var m = /instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/.exec(url || "");
-    return m ? "https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + "/embed" : "";
-  }
   function aboutHtml() {
-    var embed = instagramEmbed(p.video);
+    var embed = VM.videoEmbed(p.video, p.name + " video");
     var opts = p.variants.map(function (v) {
       return "<tr><td>" + VM.esc(v.label) + "</td><td>" + (v.price != null ? (v.was ? "<s class=\"was\">" + VM.money(v.was) + "</s> " : "") + VM.money(v.price) : "Price soon") + "</td></tr>";
     }).join("");
@@ -58,7 +54,7 @@
       list(p.includes ? "What is in the kit" : "", p.includes, "incl-list") +
       list(p.features ? "Features" : "", p.features, "feat-list") + note +
       "<h3>" + VM.esc(p.variantLabel) + ' &amp; price</h3><table class="opt-table"><tbody>' + opts + "</tbody></table>" + faq + "</div>" +
-      (embed ? '<div class="video-box"><iframe src="' + embed + '" title="' + VM.esc(p.name) + ' video" loading="lazy" allowfullscreen></iframe></div>' : "") +
+      (embed ? '<div class="video-box">' + embed + "</div>" : "") +
       "</div></section>";
   }
 
@@ -100,9 +96,9 @@
   function renderPrice() {
     var v = currentVariant();
     $("price").innerHTML = v && v.price != null ? (v.was ? '<s class="was">' + VM.money(v.was) + "</s> " : "") + VM.money(v.price) : "Price on request";
-    var ok = v && v.price != null;
+    var ok = v && v.price != null && !p.soldOut;
     $("add").disabled = !ok; $("buy").disabled = !ok;
-    $("unavail").innerHTML = ok ? "" : '<div class="notice">This option is not available to order online yet.</div>';
+    $("unavail").innerHTML = ok ? "" : '<div class="notice">' + (p.soldOut ? "This product is currently sold out." : "This option is not available to order online yet.") + "</div>";
   }
   function refresh() { renderVariants(); renderPrice(); }
 
@@ -137,12 +133,13 @@
     Array.prototype.forEach.call(thumbs.children, function (t, k) { t.classList.toggle("on", k === i); });
   }
   main.src = VM.placeholder(p.id);
-  var pending = 5;
-  [1, 2, 3, 4, 5].forEach(function (n) {
+  var urls = (p.images && p.images.length) ? p.images.slice() : [1, 2, 3, 4, 5].map(function (n) { return VM.photoUrl(p.id, n); });
+  var pending = urls.length;
+  urls.forEach(function (u, n) {
     var im = new Image();
-    im.onload = function () { found[n] = VM.photoUrl(p.id, n); done(); };
+    im.onload = function () { found[n] = u; done(); };
     im.onerror = done;
-    im.src = VM.photoUrl(p.id, n);
+    im.src = u;
   });
   function done() {
     if (--pending) return;
